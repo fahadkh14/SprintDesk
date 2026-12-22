@@ -18,3 +18,7 @@ jobs:
     #Dependency-Scan
     Dependency-Sacn:
         uses: ./.github/workflows/Dependency-Scan.yml        
+
+    #Docker Scan
+    Docker-Scan:
+        uses: ./.github/workflows/Docker-Scan.yml
