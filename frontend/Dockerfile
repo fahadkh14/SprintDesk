@@ -18,7 +18,10 @@ RUN npm run build
 
 
 # Serve application using Nginx
-FROM nginx:1.27-alpine
+FROM nginx:1.31.11-alpine3.24
+
+# Update Alpine security packages
+RUN apk upgrade --no-cache
 
 # Copy Nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
