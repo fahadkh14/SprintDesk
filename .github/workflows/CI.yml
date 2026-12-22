@@ -98,3 +98,8 @@ jobs:
           context: ./backend
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-backend:latest
+
+    deploy:
+        needs: [frontend, backend]
+        uses: ./.github/workflows/CD.yml
+        secrets: inherit 
