@@ -30,9 +30,27 @@ jobs:
         with:
           dockerfile: ${{ matrix.folder }}/Dockerfile
 
-      
+      # Check Docker Hub credentials availability
+      - name: Check Docker Credentials
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ]; then
+            echo "Docker username is missing"
+            exit 1
+          fi
+
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "Docker token is missing"
+            exit 1
+          fi
+
+          echo "Docker credentials are available"
+
       # Login to Docker Hub
-      - name: Login to Docker Hub
+      - name: Docker Login
         uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
