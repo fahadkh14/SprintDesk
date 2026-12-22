@@ -1,44 +1,54 @@
-#Goal -- Ensure the docker file and Docker images are security Tested
+
+# Goal: Ensure Dockerfiles and Docker images are security tested
 
 name: Docker Scan
 
+# Trigger workflow when called by another workflow
 on:
-    workflow_call:
+  workflow_call:
 
 jobs:
+
+  # Job 1: Dockerfile Lint and Image Security Scan
   Docker-file-lint:
-      runs-on: ubuntu-latest
-      strategy:
+    runs-on: ubuntu-latest
+
+    # Scan frontend and backend using matrix strategy
+    strategy:
       fail-fast: false
       matrix:
         folder: ['frontend', 'backend']
 
-      steps:
-          - name: Code Checkout
-            uses: actions/checkout@v7
+    steps:
+      # Checkout source code
+      - name: Code Checkout
+        uses: actions/checkout@v4
 
-          - name: Dockerfile Lint
-            uses: hadolint/hadolint-action@v3.1.0
-            with:
-              dockerfile: ${{ matrix.folder }}/Dockerfile
+      # Check Dockerfile for best practices and errors
+      - name: Dockerfile Lint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: ${{ matrix.folder }}/Dockerfile
 
-          - name: Docker login
-            uses: docker/login-action@v4
-            with:
-              username: ${{ vars.DOCKERHUB_USERNAME }} 
-              password: ${{ secrets.DOCKERHUB_TOKEN }}
+      # Login to Docker Hub
+      - name: Docker Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-          - name: Docker Build ${{ matrix.folder }}
-            run: docker build -t  ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{ matrix.folder }}:latest  .
-            working-directory: ${{ matrix.folder }}
+      # Build Docker image for frontend or backend
+      - name: Docker Build ${{ matrix.folder }}
+        run: |
+          docker build -t ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{ matrix.folder }}:latest .
+        working-directory: ${{ matrix.folder }}
 
-          - name: Run Trivy vulnerability scanner
-            uses: aquasecurity/trivy-action@v0.36.0
-            with:
-              image-ref: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{ matrix.folder }}:latest
-              exit-code: '1'
-              ignore-unfixed: true
-              vuln-type: 'os,library'
-              severity: 'CRITICAL,HIGH'      
-
-  
+      # Scan Docker image for security vulnerabilities
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{ matrix.folder }}:latest
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
