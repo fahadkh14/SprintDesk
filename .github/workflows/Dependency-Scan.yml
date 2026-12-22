@@ -1,0 +1,49 @@
+
+# Workflow Name
+name: SprintDesk Dependency Scan
+
+
+on:
+    workflow_call:
+
+jobs:
+
+  # Job 1: Scan Frontend and Backend Dependencies
+  dependency-scan:
+    runs-on: ubuntu-latest
+
+    # Run dependency scan for frontend and backend using matrix
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: ['frontend', 'backend']
+
+    steps:
+      # Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: ${{ matrix.folder }}/package-lock.json
+
+      # Install project dependencies
+      - name: Install Dependencies
+        working-directory: ${{ matrix.folder }}
+        run: npm ci
+
+      # Scan dependencies for security vulnerabilities
+      - name: Dependency Audit
+        working-directory: ${{ matrix.folder }}
+        run: npm audit --json > dependency-audit.json || true
+
+      # Upload dependency scan report
+      - name: Upload Dependency Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.folder }}-dependency-report
+          path: ${{ matrix.folder }}/dependency-audit.json
