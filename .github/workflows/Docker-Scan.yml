@@ -19,7 +19,7 @@ jobs:
         folder: ['frontend', 'backend']
 
     steps:
-      # Checkout source code
+      ## Checkout source code
       - name: Code Checkout
         uses: actions/checkout@v4
 
