@@ -34,7 +34,7 @@ services:
   # Backend API
   backend:
     build: ./backend
-    image: sprintdesk-backend:latest
+    image:  fahadkh14/sprintdesk-backend:latest
     container_name: sprintdesk-backend
     restart: unless-stopped
 
@@ -62,7 +62,7 @@ services:
   # Frontend Application
   frontend:
     build: ./frontend
-    image: sprintdesk-frontend:latest
+    image: fahadkh14/sprintdesk-frontend:latest
     container_name: sprintdesk-frontend
     restart: unless-stopped
 
