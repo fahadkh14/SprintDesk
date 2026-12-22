@@ -1,31 +1,61 @@
 
+# Workflow Name
 name: SprintDesk CI
 
+# Trigger workflow on push to main branch
 on:
   push:
     branches: [main]
 
 jobs:
-  frontend:
+
+  # Job 1: Frontend Code Validation and Build
+  code-lint:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout source code
+      # Checkout source code from GitHub
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Setup Node.js
+      # Setup Node.js environment
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
-      # 3. Install Frontend Dependencies
-      - name: Install Frontend Dependencies
+      # Install frontend dependencies
+      - name: Install Dependencies
         working-directory: frontend
         run: npm ci
 
-      # 4. Frontend Build
+      # Build frontend application
       - name: Frontend Build
         working-directory: frontend
         run: npm run build
+
+  # Job 2: Build and Push Docker Image
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Login to Docker Hub using GitHub Secrets
+      - name: Docker Setup [Login]
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Build Docker image and push to Docker Hub
+      - name: Docker Build and Push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-frontend:latest
