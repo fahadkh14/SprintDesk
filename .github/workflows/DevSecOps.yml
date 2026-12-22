@@ -10,3 +10,8 @@ jobs:
 
     Code-Quality:
         uses: ./.github/workflows/Code-Quality.yml
+
+    # Secret Scaning
+    Secrets-Scaning:
+        uses: ./.github/workflows/Secrets-Scaning.yml
+            
