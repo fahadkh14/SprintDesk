@@ -9,16 +9,16 @@ on:
 
 jobs:
 
-  # Job 1: Frontend Code Validation and Build
-  code-lint:
+  # Job 1: Frontend Tests, Build and Push
+  frontend:
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout source code from GitHub
+      # Checkout source code
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Setup Node.js environment
+      # Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -27,35 +27,74 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       # Install frontend dependencies
-      - name: Install Dependencies
+      - name: Install Frontend Dependencies
         working-directory: frontend
         run: npm ci
+
+      # Run frontend lint
+      - name: Frontend Lint
+        working-directory: frontend
+        run: npm run lint --if-present
 
       # Build frontend application
       - name: Frontend Build
         working-directory: frontend
         run: npm run build
 
-  # Job 2: Build and Push Docker Image
-  build-and-push:
+      # Login to Docker Hub
+      - name: Docker Hub Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Build and Push frontend image
+      - name: Build and Push Frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-frontend:latest
+
+  # Job 2: Backend Tests, Build and Push
+  backend:
     runs-on: ubuntu-latest
+    needs: frontend
 
     steps:
       # Checkout source code
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Login to Docker Hub using GitHub Secrets
-      - name: Docker Setup [Login]
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      # Install backend dependencies
+      - name: Install Backend Dependencies
+        working-directory: backend
+        run: npm ci
+
+      # Run backend tests
+      - name: Backend Tests
+        working-directory: backend
+        run: npm test --if-present
+
+      # Login to Docker Hub
+      - name: Docker Hub Login
         uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Build Docker image and push to Docker Hub
-      - name: Docker Build and Push
+      # Build and Push backend image
+      - name: Build and Push Backend
         uses: docker/build-push-action@v6
         with:
-          context: ./frontend
+          context: ./backend
           push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-frontend:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-backend:latest
