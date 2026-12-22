@@ -1,0 +1,45 @@
+
+# Workflow Name
+name: SprintDesk Matrix Build
+
+# Trigger workflow on push to main or manual run
+on:
+    workflow_dispatch:
+
+jobs:
+  # Backend Matrix Build
+  backend-build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22','24']
+
+    steps:
+      # Checkout repository code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Setup Node.js version from matrix
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Install backend dependencies
+      - name: Install Dependencies
+        working-directory: backend
+        run: npm ci
+
+      # Run backend tests
+      - name: Backend Tests
+        working-directory: backend
+        run: npm test --if-present
+
+      # Check backend syntax
+      - name: Backend Build Check
+        working-directory: backend
+        run: node --check server.js
