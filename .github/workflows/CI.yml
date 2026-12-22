@@ -4,8 +4,7 @@ name: SprintDesk CI
 
 # Trigger workflow on push to main branch
 on:
-  push:
-    branches: [main]
+    workflow_dispatch:
 
 jobs:
 
@@ -18,28 +17,13 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-
-      # Install frontend dependencies
-      - name: Install Frontend Dependencies
-        working-directory: frontend
-        run: npm ci
-
-      # Run frontend lint
-      - name: Frontend Lint
-        working-directory: frontend
-        run: npm run lint --if-present
-
-      # Build frontend application
+       # Build frontend application
       - name: Frontend Build
         working-directory: frontend
         run: npm run build
+
+      - name: Code Quality
+        uses: .github/workflows/Code-Quality.yml
 
       # Login to Docker Hub
       - name: Docker Hub Login
@@ -66,23 +50,8 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Setup Node.js
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "npm"
-          cache-dependency-path: backend/package-lock.json
-
-      # Install backend dependencies
-      - name: Install Backend Dependencies
-        working-directory: backend
-        run: npm ci
-
-      # Run backend tests
-      - name: Backend Tests
-        working-directory: backend
-        run: npm test --if-present
+      - name: Code Quality
+        uses: .github/workflows/Code-Quality.yml
 
       # Login to Docker Hub
       - name: Docker Hub Login

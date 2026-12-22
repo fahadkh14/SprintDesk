@@ -1,0 +1,12 @@
+#
+
+name: DevSecOps
+
+on: 
+    push:
+        branches: [main]
+
+jobs:
+
+    Code-Quality:
+        uses: ./.github/workflows/Code-Quality.yml
