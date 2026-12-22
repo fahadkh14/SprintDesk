@@ -1,31 +1,31 @@
+
 name: SprintDesk CI
 
-on: 
-    push:
-        branches: [main]
+on:
+  push:
+    branches: [main]
 
 jobs:
   frontend:
     runs-on: ubuntu-latest
 
+    steps:
+      # 1. Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-  steps:
-    # 1. Checkout source code
-    - name: checkout Code
-      uses: actions/checkout@v4
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-     # 2. Setup Nodejs
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 22
+      # 3. Install Frontend Dependencies
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
 
-    # Frontend
-    - name: Install Frontend Dependencies
-      working-directory: frontend
-      run: npm ci
-
-    - name: Frontend Build
-      working-directory: frontend
-      run: npm run build
-
+      # 4. Frontend Build
+      - name: Frontend Build
+        working-directory: frontend
+        run: npm run build
