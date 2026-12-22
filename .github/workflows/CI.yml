@@ -5,12 +5,12 @@ name: SprintDesk CI
 # Trigger workflow on push to main branch
 on:
   push:
-    branches: [main]
+    branches: [feat/matrix-docker-build]
 
 jobs:
 
   # Job 1: Frontend Tests, Build and Push
-  frontend:
+  lint-frontend:
     runs-on: ubuntu-latest
 
     steps:
@@ -41,23 +41,10 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-      # Login to Docker Hub
-      - name: Docker Hub Login
-        uses: docker/login-action@v3
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      # Build and Push frontend image
-      - name: Build and Push Frontend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frontend
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-frontend:latest
+      
 
   # Job 2: Backend Tests, Build and Push
-  backend:
+  lint-backend:
     runs-on: ubuntu-latest
     needs: frontend
 
@@ -84,22 +71,33 @@ jobs:
         working-directory: backend
         run: npm test --if-present
 
-      # Login to Docker Hub
-      - name: Docker Hub Login
-        uses: docker/login-action@v3
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+     
+    
+    build-and-push:
+        runs-on: ubuntu-latest
+        strategy:
+          matrix:
+            floder: ['frontend', 'backend']
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+            
+            - name: Docker Login
+              uses: docker/login-action@v4
+              with:
+                username: ${{ vars.DOCKERHUB_USERNAME }}
+                password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Build and Push backend image
-      - name: Build and Push Backend
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-backend:latest
+            - name: Docker Build and Push
+              uses: docker/build-push-action@v6
+              with:
+                context: ./${{matrix.floder}}
+                push: true
+                tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{matrix.floder}}:latest
+
+
  # Job 3: Deploy Application
   deploy:
-      needs: [frontend, backend]
+      needs: [lint-frontend, lint-backend, build-and-push]
       uses: ./.github/workflows/CD.yml
       secrets: inherit 
