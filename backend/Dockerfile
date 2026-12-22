@@ -1,6 +1,10 @@
 # Use Node.js Alpine image
 FROM node:22-alpine
 
+# Update Alpine security packages
+RUN apk upgrade --no-cache
+
+
 # Set working directory
 WORKDIR /app
 
