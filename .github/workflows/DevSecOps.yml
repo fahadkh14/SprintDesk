@@ -22,3 +22,5 @@ jobs:
     #Docker Scan
     Docker-Scan:
         uses: ./.github/workflows/Docker-Scan.yml
+        secrets:
+            DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
