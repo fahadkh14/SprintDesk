@@ -8,7 +8,7 @@ jobs:
         runs-on: self-hosted
         steps:
             - name: Code Checkout
-              usses: actions/checkout@v4   
+              uses: actions/checkout@v4   
 
             - name: Copy Example Env to main Env
               uses: cp .env.example .env
