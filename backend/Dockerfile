@@ -1,9 +1,9 @@
+
 # Use Node.js Alpine image
 FROM node:22-alpine
 
 # Update Alpine security packages
 RUN apk upgrade --no-cache
-
 
 # Set working directory
 WORKDIR /app
@@ -17,7 +17,7 @@ RUN npm ci --omit=dev
 # Copy backend source code
 COPY src ./src
 
-# Set environment variables
+# Set production configuration
 ENV NODE_ENV=production
 ENV PORT=5761
 
