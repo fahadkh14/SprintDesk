@@ -56,6 +56,6 @@ jobs:
 
   # Job 9: Perform Dynamic Application Security Testing (DAST) after Docker image push
   DAST-Scan:
-    needs: [ Docker-Push ]
+    needs: [ Deploy ]
     uses: ./.github/workflows/Dast.yml
     secrets: inherit
