@@ -1,0 +1,48 @@
+
+# Workflow Name
+name: Docker push
+
+# Trigger workflow on push to main branch
+on:
+    workflow_Call:
+    
+
+jobs:
+
+  # Job 1: Frontend Tests, Build and Push
+  frontend:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        floder: [ 'backend', 'frontend' ]
+
+    steps:
+      # Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+    
+
+      - name: Code Quality
+        uses: .github/workflows/Code-Quality.yml
+
+      # Login to Docker Hub
+      - name: Docker Hub Login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Build and Push  image
+      - name: Build and Push 
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.floder }}
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/sprintdesk-${{ matrix.floder }}:latest
+
+ 
+
+
