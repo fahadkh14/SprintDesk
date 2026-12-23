@@ -7,7 +7,7 @@ on:
 
 jobs:
     Scan:
-    runs-on: ubunru-latest
+    runs-on: ubuntu-latest
     steps:
         - name: Code Checkout
           uses: actions/checkout@v7
