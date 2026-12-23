@@ -47,3 +47,9 @@ jobs:
       - Secrets-Scaning
     uses: ./.github/workflows/Docker_Push.yml
     secrets: inherit
+  
+  # Job 8: Deploy  
+    Deploy:
+        needs: [ Docker-Push ]
+        uses: ./.github/workflows/Deploy.yml
+        secrets: inherit
