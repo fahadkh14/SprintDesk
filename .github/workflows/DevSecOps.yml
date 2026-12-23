@@ -48,8 +48,13 @@ jobs:
     uses: ./.github/workflows/Docker_Push.yml
     secrets: inherit
   
-  # Job 8: Deploy  
-  Deploy:
+ # Job 8: Deploy the application after successful Docker image push  Deploy:
     needs: [ Docker-Push ]
     uses: ./.github/workflows/Deploy.yml
+    secrets: inherit
+
+  # Job 9: Perform Dynamic Application Security Testing (DAST) after Docker image push
+  DAST-Scan:
+    needs: [ Docker-Push ]
+    uses: ./.github/workflows/Dast.yml
     secrets: inherit
