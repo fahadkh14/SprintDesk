@@ -1,25 +1,35 @@
-#Goal To Ensure my running application is free from OWASP top 10 security  issuee
+
+# Goal: Check the running application for potential OWASP Top 10 security vulnerabilities
 
 name: OWASP ZAP DAST Scan
 
 on:
-    workflow_call:
+  workflow_call:
 
 jobs:
-    Scan:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Code Checkout
-              uses: actions/checkout@v7
+  Scan:
+    runs-on: ubuntu-latest
 
-            - name: Wait For Service to  be healthy
-              run: |
-                timeout 60s sh -c 'until curl -s http://${{ secrets.EC2_HOST }}:8092 '
+    steps:
+      # Step 1: Checkout repository code
+      - name: Code Checkout
+        uses: actions/checkout@v4
 
-            - name: OWASP ZAP Baseline Scan
-              uses: zaproxy/action-baseline@v0.14.0
-              with:
-                token: ${{ secrets.GITHUB_TOKEN }}
-                target: 'http://${{ secrets.EC2_HOST }}:8092'
-                fail_action: false
-                allow_issue_writing: false    
+      # Step 2: Wait until the application becomes healthy
+      - name: Wait For Service to Be Healthy
+        run: |
+          timeout 120s sh -c '
+            until curl -fsS "http://${{ secrets.EC2_HOST }}:8092/" > /dev/null; do
+              echo "Waiting for application to become healthy..."
+              sleep 5
+            done
+          '
+
+      # Step 3: Run OWASP ZAP Baseline Security Scan
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          target: 'http://${{ secrets.EC2_HOST }}:8092'
+          fail_action: false
+          allow_issue_writing: false
