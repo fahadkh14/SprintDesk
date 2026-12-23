@@ -49,6 +49,7 @@ jobs:
     secrets: inherit
   
  # Job 8: Deploy the application after successful Docker image push  Deploy:
+  Deploy:
     needs: [ Docker-Push ]
     uses: ./.github/workflows/Deploy.yml
     secrets: inherit
