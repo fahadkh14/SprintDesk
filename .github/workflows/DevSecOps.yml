@@ -49,7 +49,7 @@ jobs:
     secrets: inherit
   
   # Job 8: Deploy  
-    Deploy:
-        needs: [ Docker-Push ]
-        uses: ./.github/workflows/Deploy.yml
-        secrets: inherit
+  Deploy:
+    needs: [ Docker-Push ]
+    uses: ./.github/workflows/Deploy.yml
+    secrets: inherit
