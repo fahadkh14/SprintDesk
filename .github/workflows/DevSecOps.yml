@@ -25,5 +25,4 @@ jobs:
         secrets: inherit
     Sonar-Scan:
         uses: ./.github/workflows/Sonar-Scan.yml    
-        secrets: inherits
-            
+        secrets: inherit
