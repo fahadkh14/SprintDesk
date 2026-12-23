@@ -1,17 +1,19 @@
 #Goal --- To check wheater the application Code coverage doesn't have been Security  threat/issue
 
-on: SonarQube
-
+name: SonarQube
+# Trigger workflow when called by another workflow
 on:
     workflow_call:
 
 jobs:
+      # Job 1: SonarQube Code Analysis
     sonar_scanner:
         runs-on: ubuntu-latest
         steps:
             - name: Code Checkout
               uses: actions/checkout@v7
 
+              # Run SonarQube code quality and security analysis
             - name: Sonar Scanner 
               uses: SonarSource/sonarqube-scan-action@v8.2.0 
               env:
