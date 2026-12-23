@@ -1,38 +1,49 @@
-#
 
+# Main DevSecOps CI/CD Pipeline
 name: DevSecOps
 
-on: 
-    push:
-        branches: [main]
+# Trigger workflow on push to main branch
+on:
+  push:
+    branches:
+      - main
 
 jobs:
 
-    Code-Quality:
-        uses: ./.github/workflows/Code-Quality.yml
+  # Job 1: Perform Static Application Security Testing (SAST)
+  Code-Quality:
+    uses: ./.github/workflows/Code-Quality.yml
 
-    # Secret Scaning
-    Secrets-Scaning:
-        uses: ./.github/workflows/Secrets-Scaning.yml
+  # Job 2: Scan repository for exposed secrets and credentials
+  Secrets-Scaning:
+    uses: ./.github/workflows/Secrets-Scaning.yml
 
-    #Dependency-Scan
-    Dependency-Sacn:
-        uses: ./.github/workflows/Dependency-Scan.yml        
+  # Job 3: Scan project dependencies for known vulnerabilities
+  Dependency-Scan:
+    uses: ./.github/workflows/Dependency-Scan.yml
 
-    #Docker Scan
-    Docker-Scan:
-        uses: ./.github/workflows/Docker-Scan.yml
-        secrets: inherit
-    Sonar-Scan:
-        uses: ./.github/workflows/Sonar-Scan.yml    
-        secrets: inherit
-    
-    #Code Test
-    Code-Test:
-        uses: ./.github/workflows/Code-Test.yml
+  # Job 4: Scan Dockerfiles and images for security issues
+  Docker-Scan:
+    uses: ./.github/workflows/Docker-Scan.yml
+    secrets: inherit
 
-    #Push to Docker Hub
-    Docker-Push:
-        uses: ./.github/workflows/Docker_Push.yml
-        needs: [Code-Quality,Code-Test, Sonar-Scan,Docker-Scan,Dependency-Sacn,Secrets-Scaning ]    
-        secrets: inherit
+  # Job 5: Perform SonarQube code quality and security analysis
+  Sonar-Scan:
+    uses: ./.github/workflows/Sonar-Scan.yml
+    secrets: inherit
+
+  # Job 6: Execute application tests
+  Code-Test:
+    uses: ./.github/workflows/Code-Test.yml
+
+  # Job 7: Build and push secure Docker images to Docker Hub after all checks pass
+  Docker-Push:
+    needs:
+      - Code-Quality
+      - Code-Test
+      - Sonar-Scan
+      - Docker-Scan
+      - Dependency-Scan
+      - Secrets-Scaning
+    uses: ./.github/workflows/Docker_Push.yml
+    secrets: inherit
