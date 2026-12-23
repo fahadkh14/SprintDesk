@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const config = require('./config/env');
@@ -22,6 +23,7 @@ app.get('/health', async (req, res) => {
     await ping();
     res.json({ status: 'ok', database: 'up', ...base });
   } catch (err) {
+    console.error('[health] Database connectivity check failed:', err.message);
     res.status(503).json({ status: 'degraded', database: 'down', ...base });
   }
 });
@@ -45,6 +47,7 @@ const shutdown = (signal) => {
   });
   setTimeout(() => process.exit(1), 10000).unref();
 };
+
 ['SIGTERM', 'SIGINT'].forEach((s) => process.on(s, () => shutdown(s)));
 
 module.exports = app;
