@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend 
+  namespace: desk
+  labels:
+    app: beckend-sprint
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: backend-sprint
+
+  template:
+    metadata:
+      labels:
+        app: backend-sprint    
+
+    spec:
+      containers:
+        - name: backend-sprint 
+          image: fahadkh14/sprintdesk-backend
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 5761
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: sprintdesk-config   
+
+            - secretRef:
+                name: sprintdesk-secret 
+
+
+
+

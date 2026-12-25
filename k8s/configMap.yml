@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sprintdesk-config
+  namespace: desk
+
+data:
+  MYSQL_DATABASE: "sprintdesk"
+
+  DB_HOST: "mysql-service"
+  DB_PORT: "3306"
+  DB_NAME: "sprintdesk"
+  DB_POOL_SIZE: "10"
+
+  BACKEND_PORT: "5761"
+  CORS_ORIGIN: "*"
+
+  FRONTEND_HOST_PORT: "8092"
+  BACKEND_HOST_PORT: "5761"
+
+  TZ: "UTC"

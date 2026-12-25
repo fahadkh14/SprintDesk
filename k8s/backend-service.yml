@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: backend
+  namespace: desk
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app:  backend-sprint  
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 5761 
+      targetPort: 5761 

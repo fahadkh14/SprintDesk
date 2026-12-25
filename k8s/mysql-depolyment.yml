@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: desk
+  labels:
+    app: mysql-sprint
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mysql-sprint
+
+  template:
+    metadata:
+      labels:
+        app: mysql-sprint    
+
+    spec:
+      containers:
+        - name: mysql-sprint 
+          image: mysql:8.4 
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: 3306
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: sprintdesk-config   
+
+            - secretRef:
+                name: sprintdesk-secret
+
+
+
+
