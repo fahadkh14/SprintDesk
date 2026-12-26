@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: sprintdesk
+  labels:
+    app: frontend-sprintdesk
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: frontend-sprintdesk
+
+  template:
+    metadata:
+      labels:
+        app: frontend-sprintdesk    
+
+    spec:
+      containers:
+        - name: frontend-sprintdesk
+          image: fahadkh14/sprintdesk-frontend
+          imagePullPolicy: IfNotPresent
+
+          ports:  
+            - containerPort: 8092
+
+          envFrom:
+            - configMapRef:
+                name: sprintdesk-config   
+          
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "24Mi"
+            limits:
+              cpu: "500m"
+              memory: "48Mi"
+          
