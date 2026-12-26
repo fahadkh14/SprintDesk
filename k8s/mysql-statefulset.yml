@@ -1,0 +1,88 @@
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: mysql-statefulset
+  namespace: sprintdesk
+  labels:
+    app: mysql
+
+spec:
+  serviceName: mysql-service
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mysql
+
+  template:
+    metadata:
+      labels:
+        app: mysql
+
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          imagePullPolicy: Always
+
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: sprintdesk-config
+
+            - secretRef:
+                name: sprintdesk-secret
+
+          # Readiness Probe
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent'
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          # Liveness Probe
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" --silent'
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          # Mount Persistent Storage inside MySQL container
+          volumeMounts:
+            - name: mysql-storage
+              # MySQL database files will be stored at this path
+              mountPath: /var/lib/mysql
+
+  # Automatically creates a PVC for each StatefulSet Pod
+  volumeClaimTemplates:
+    - metadata:
+        # PVC name (must match volumeMounts name)
+        name: mysql-storage
+      spec:
+        # Volume can be mounted as ReadWrite by one node at a time
+        accessModes:
+          - ReadWriteOnce
+
+        # StorageClass used to provision the Persistent Volume
+        storageClassName: manual
+
+        resources:
+          requests:
+            # Request 1Gi persistent storage for MySQL data
+            storage: 1Gi
