@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sprintdesk
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/fahadkh14/SprintDesk.git
+    targetRevision: main
+    path: k8s
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sprintdesk
+
+  syncPolicy:
+    automated:
+      prune: true      # delete resources removed from Git
+      selfHeal: true   # revert manual drift back to Git
+    syncOptions:
+      - CreateNamespace=true
