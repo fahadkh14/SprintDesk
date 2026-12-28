@@ -18,6 +18,6 @@ spec:
             value: /
 
       backendRefs:
-        - name: frontend
+        - name: frontend-service
           port: 8092
           weight: 1
